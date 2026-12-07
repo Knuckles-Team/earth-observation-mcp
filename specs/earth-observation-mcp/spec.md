@@ -34,7 +34,7 @@ connector holds no retention code of its own.
 
 - Binds the medulla contract `specs/geospatial-world-model/contracts/connector-geospatial-mapping.md`
   (MEDULLA-GEOSPATIAL-R001 vocabulary, MEDULLA-GEOSPATIAL-R002 shapes): the
-  stream maps onto `:CoverageVolume`; it never re-declares a domain class.
+  stream maps onto `:CoverageVolume`; it never redeclares a domain class.
   The derived footprint geometry carries `estimateKind` `derived` with the
   method named in its evidence (rule 3).
 - Binds the scion-sdk contract `specs/scion-source-ingest/contracts/geospatial-live-feed.md`

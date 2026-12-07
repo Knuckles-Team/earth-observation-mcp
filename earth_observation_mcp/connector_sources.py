@@ -2,7 +2,7 @@
 
 The earth-observation stream maps onto the medulla geospatial-v1 vocabulary:
 one STAC scene becomes one :CoverageVolume (MEDULLA-GEOSPATIAL-R001) through
-the `ontology_class` hint, never by re-declaring the class here. The declared
+the `ontology_class` hint, never by redeclaring the class here. The declared
 field carries the catalog mark alone (:registeredMark from the STAC item id —
 the entity-resolution key); the scene footprint geometry is a derived coverage
 region that materializes engine-side at certification time (the mapping
