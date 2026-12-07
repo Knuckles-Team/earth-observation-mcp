@@ -24,7 +24,15 @@ STAC_DOCUMENT = {
             },
             "geometry": {
                 "type": "Polygon",
-                "coordinates": [[[12.0, 45.0], [13.0, 45.0], [13.0, 46.0], [12.0, 46.0], [12.0, 45.0]]],
+                "coordinates": [
+                    [
+                        [12.0, 45.0],
+                        [13.0, 45.0],
+                        [13.0, 46.0],
+                        [12.0, 46.0],
+                        [12.0, 45.0],
+                    ]
+                ],
             },
         }
     ]
@@ -100,7 +108,9 @@ def test_a_box_outside_the_coordinate_ranges_or_inverted_refuses(
         "2024-02-01T00:00:00Z/2024-01-01T00:00:00Z",
     ],
 )
-def test_a_datetime_range_that_is_not_an_instant_interval_refuses(datetime_range: str) -> None:
+def test_a_datetime_range_that_is_not_an_instant_interval_refuses(
+    datetime_range: str,
+) -> None:
     http = MagicMock()
     with pytest.raises(ValueError):
         Api(http).search_scenes(*BOX, datetime_range, 20)
@@ -109,10 +119,23 @@ def test_a_datetime_range_that_is_not_an_instant_interval_refuses(datetime_range
 
 # spec: CONN-EARTH-OBSERVATION-MCP-R001
 @pytest.mark.spec("CONN-EARTH-OBSERVATION-MCP-R001")
-@pytest.mark.parametrize("limit", [0, 101, -1, True, False, "20", 20.5])
-def test_a_limit_outside_the_bounded_page_size_refuses(limit: Any) -> None:
+@pytest.mark.parametrize(
+    ("limit", "error"),
+    [
+        (0, ValueError),
+        (101, ValueError),
+        (-1, ValueError),
+        (True, TypeError),
+        (False, TypeError),
+        ("20", TypeError),
+        (20.5, TypeError),
+    ],
+)
+def test_a_limit_outside_the_bounded_page_size_refuses(
+    limit: Any, error: type[Exception]
+) -> None:
     http = MagicMock()
-    with pytest.raises(ValueError):
+    with pytest.raises(error):
         Api(http).search_scenes(*BOX, WINDOW, limit)
     http.get.assert_not_called()
 
@@ -148,7 +171,7 @@ def test_the_ontology_declares_only_sync_bookkeeping() -> None:
         ":Fix a",
         ":Person a",
     ):
-        assert domain_class not in body, f"the connector re-declares {domain_class}"
+        assert domain_class not in body, f"the connector redeclares {domain_class}"
 
 
 # spec: CONN-EARTH-OBSERVATION-MCP-R004

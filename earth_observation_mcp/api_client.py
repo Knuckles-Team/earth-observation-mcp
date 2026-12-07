@@ -54,7 +54,7 @@ def _coordinate(name: str, value: Any, low: float, high: float) -> float:
 def _instant(text: str) -> datetime:
     """One end of the STAC datetime interval: a real, timezone-aware instant."""
     try:
-        moment = datetime.fromisoformat(text.strip().replace("Z", "+00:00"))
+        moment = datetime.fromisoformat(text.strip())
     except ValueError:
         raise ValueError(f"the datetime {text!r} is not an ISO-8601 instant") from None
     if moment.tzinfo is None:
@@ -92,7 +92,10 @@ class Api:
             ("east", east, -180.0, 180.0),
             ("north", north, -90.0, 90.0),
         )
-        checked = {name: _coordinate(name, value, low, high) for name, value, low, high in corners}
+        checked = {
+            name: _coordinate(name, value, low, high)
+            for name, value, low, high in corners
+        }
         if checked["west"] > checked["east"]:
             raise ValueError(
                 f"the box west edge {checked['west']} exceeds its east edge {checked['east']}"
@@ -107,9 +110,11 @@ class Api:
         if start > end:
             raise ValueError("the datetime range starts after it ends")
         if isinstance(limit, bool) or not isinstance(limit, int):
-            raise ValueError(f"the limit {limit!r} is not a page count")
+            raise TypeError(f"the limit {limit!r} is not a page count")
         if not _LIMIT_MIN <= limit <= _LIMIT_MAX:
-            raise ValueError(f"the limit {limit} is outside the bounded page size {_LIMIT_MIN}..{_LIMIT_MAX}")
+            raise ValueError(
+                f"the limit {limit} is outside the bounded page size {_LIMIT_MIN}..{_LIMIT_MAX}"
+            )
         params = {
             "collections": COLLECTION,
             "bbox": f"{checked['west']},{checked['south']},{checked['east']},{checked['north']}",
