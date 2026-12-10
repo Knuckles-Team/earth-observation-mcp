@@ -1,0 +1,9 @@
+# arbora fleet onboarding entry for one connector.
+{
+  "connector": "earth-observation-mcp",
+  "server": "earth-observation-mcp",
+  "transport": "streamable-http",
+  "url": "http://earth-observation-mcp.apps.svc/mcp",
+  "namespaces": "lazy",
+  "coverage_gate": "ARBORA-FLEET-R060"
+}
