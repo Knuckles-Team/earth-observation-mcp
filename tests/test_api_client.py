@@ -7,6 +7,7 @@ from typing import Any
 from unittest.mock import MagicMock
 
 import pytest
+from scion_sdk.exceptions import RefusalError
 
 from earth_observation_mcp.api_client import Api
 from earth_observation_mcp.connector_contracts import LOCATIONS
@@ -76,23 +77,30 @@ def test_scene_search_reads_the_stac_search(limit: int) -> None:
 # spec: CONN-EARTH-OBSERVATION-MCP-R001
 @pytest.mark.spec("CONN-EARTH-OBSERVATION-MCP-R001")
 @pytest.mark.parametrize(
-    ("west", "south", "east", "north"),
+    ("west", "south", "east", "north", "error", "reason"),
     [
-        (14.0, 45.0, 13.0, 46.0),
-        (-181.0, 45.0, 13.0, 46.0),
-        (12.0, 45.0, 181.0, 46.0),
-        (12.0, -91.0, 13.0, 46.0),
-        (12.0, 45.0, 13.0, 91.0),
-        (float("nan"), 45.0, 13.0, 46.0),
-        ("abc", 45.0, 13.0, 46.0),
+        (14.0, 45.0, 13.0, 46.0, RefusalError, "INVERTED_BOX"),
+        (-181.0, 45.0, 13.0, 46.0, RefusalError, "OUT_OF_RANGE_COORDINATE"),
+        (12.0, 45.0, 181.0, 46.0, RefusalError, "OUT_OF_RANGE_COORDINATE"),
+        (12.0, -91.0, 13.0, 46.0, RefusalError, "OUT_OF_RANGE_COORDINATE"),
+        (12.0, 45.0, 13.0, 91.0, RefusalError, "OUT_OF_RANGE_COORDINATE"),
+        (float("nan"), 45.0, 13.0, 46.0, ValueError, None),
+        ("abc", 45.0, 13.0, 46.0, ValueError, None),
     ],
 )
 def test_a_box_outside_the_coordinate_ranges_or_inverted_refuses(
-    west: float, south: float, east: float, north: float
+    west: float,
+    south: float,
+    east: float,
+    north: float,
+    error: type[Exception],
+    reason: str | None,
 ) -> None:
     http = MagicMock()
-    with pytest.raises(ValueError):
+    with pytest.raises(error) as caught:
         Api(http).search_scenes(west, south, east, north, WINDOW, 20)
+    if reason is not None:
+        assert caught.value.reason == reason
     http.get.assert_not_called()
 
 
@@ -112,31 +120,34 @@ def test_a_datetime_range_that_is_not_an_instant_interval_refuses(
     datetime_range: str,
 ) -> None:
     http = MagicMock()
-    with pytest.raises(ValueError):
+    with pytest.raises(RefusalError) as caught:
         Api(http).search_scenes(*BOX, datetime_range, 20)
+    assert caught.value.reason == "BAD_DATETIME_RANGE"
     http.get.assert_not_called()
 
 
 # spec: CONN-EARTH-OBSERVATION-MCP-R001
 @pytest.mark.spec("CONN-EARTH-OBSERVATION-MCP-R001")
 @pytest.mark.parametrize(
-    ("limit", "error"),
+    ("limit", "error", "reason"),
     [
-        (0, ValueError),
-        (101, ValueError),
-        (-1, ValueError),
-        (True, TypeError),
-        (False, TypeError),
-        ("20", TypeError),
-        (20.5, TypeError),
+        (0, RefusalError, "BAD_LIMIT"),
+        (101, RefusalError, "BAD_LIMIT"),
+        (-1, RefusalError, "BAD_LIMIT"),
+        (True, TypeError, None),
+        (False, TypeError, None),
+        ("20", TypeError, None),
+        (20.5, TypeError, None),
     ],
 )
 def test_a_limit_outside_the_bounded_page_size_refuses(
-    limit: Any, error: type[Exception]
+    limit: Any, error: type[Exception], reason: str | None
 ) -> None:
     http = MagicMock()
-    with pytest.raises(error):
+    with pytest.raises(error) as caught:
         Api(http).search_scenes(*BOX, WINDOW, limit)
+    if reason is not None:
+        assert caught.value.reason == reason
     http.get.assert_not_called()
 
 
