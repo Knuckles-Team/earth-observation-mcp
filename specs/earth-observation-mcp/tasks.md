@@ -8,3 +8,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R001 description`. Order is prod
 - [x] T002 [US2] CONN-EARTH-OBSERVATION-MCP-R002 The declared source maps onto the geospatial `CoverageVolume` class.
 - [x] T003 [US2] CONN-EARTH-OBSERVATION-MCP-R003 The ontology declares lifecycle bookkeeping only.
 - [x] T004 [US3] CONN-EARTH-OBSERVATION-MCP-R004 The ethics boundary: imagery is data, never people.
+- [x] T005 [US1] CONN-EARTH-OBSERVATION-MCP-R005 Serve the scion-sdk 0.16 line: move the pin, relock, and bind the test.

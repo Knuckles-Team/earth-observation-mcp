@@ -25,6 +25,8 @@ import math
 from datetime import datetime
 from typing import Any
 
+from scion_sdk.exceptions import RefusalError
+
 # The one STAC operation the God's Eye View layer reads: the search endpoint.
 SEARCH_PATH = "/search"
 
@@ -47,7 +49,9 @@ def _coordinate(name: str, value: Any, low: float, high: float) -> float:
     if not math.isfinite(number):
         raise ValueError(f"{name} {value!r} is not a finite coordinate")
     if not low <= number <= high:
-        raise ValueError(f"{name} {number} is outside {low}..{high}")
+        raise RefusalError(
+            "OUT_OF_RANGE_COORDINATE", f"{name} {number} is outside {low}..{high}"
+        )
     return number
 
 
@@ -56,9 +60,14 @@ def _instant(text: str) -> datetime:
     try:
         moment = datetime.fromisoformat(text.strip())
     except ValueError:
-        raise ValueError(f"the datetime {text!r} is not an ISO-8601 instant") from None
+        raise RefusalError(
+            "BAD_DATETIME_RANGE", f"the datetime {text!r} is not an ISO-8601 instant"
+        ) from None
     if moment.tzinfo is None:
-        raise ValueError(f"the datetime {text!r} is naive; the window needs instants")
+        raise RefusalError(
+            "BAD_DATETIME_RANGE",
+            f"the datetime {text!r} is naive; the window needs instants",
+        )
     return moment
 
 
@@ -97,23 +106,28 @@ class Api:
             for name, value, low, high in corners
         }
         if checked["west"] > checked["east"]:
-            raise ValueError(
-                f"the box west edge {checked['west']} exceeds its east edge {checked['east']}"
+            raise RefusalError(
+                "INVERTED_BOX",
+                f"the box west edge {checked['west']} exceeds its east edge {checked['east']}",
             )
         parts = str(datetime_range).split("/")
         if len(parts) != 2:
-            raise ValueError(
-                f"the datetime range {datetime_range!r} is not a STAC start/end interval"
+            raise RefusalError(
+                "BAD_DATETIME_RANGE",
+                f"the datetime range {datetime_range!r} is not a STAC start/end interval",
             )
         start = _instant(parts[0])
         end = _instant(parts[1])
         if start > end:
-            raise ValueError("the datetime range starts after it ends")
+            raise RefusalError(
+                "BAD_DATETIME_RANGE", "the datetime range starts after it ends"
+            )
         if isinstance(limit, bool) or not isinstance(limit, int):
             raise TypeError(f"the limit {limit!r} is not a page count")
         if not _LIMIT_MIN <= limit <= _LIMIT_MAX:
-            raise ValueError(
-                f"the limit {limit} is outside the bounded page size {_LIMIT_MIN}..{_LIMIT_MAX}"
+            raise RefusalError(
+                "BAD_LIMIT",
+                f"the limit {limit} is outside the bounded page size {_LIMIT_MIN}..{_LIMIT_MAX}",
             )
         params = {
             "collections": COLLECTION,

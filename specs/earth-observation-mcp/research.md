@@ -61,7 +61,7 @@ Governing spec: [spec.md](spec.md). Plan: [plan.md](plan.md).
 
 - D-1: One page of 1 to 100 items is the read, and the SDK source lifecycle owns paging.
 - D-2: The code is the fact for the token, and the service note needs its own fix.
-- D-3: The connector keeps the contract codes as declared names and raises plain exceptions, because the SDK offers no code mapping.
+- D-3: The connector keeps the contract codes as declared names and raises plain exceptions, because the SDK offers no code mapping. (Superseded by CONN-EARTH-OBSERVATION-MCP-R005: SDK 0.16 ships `RefusalError`, so the declared refusals now ride the typed-refusal exception and carry their codes.)
 - D-4: The south-above-north case stays a non-goal, because no spec row asks for a south-north guard.
 - D-5: The resolver claim rests on the connector source docstring and the cross-repo row, and the cross-repo index checks it later.
 
