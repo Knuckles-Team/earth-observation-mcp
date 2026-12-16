@@ -78,3 +78,4 @@ Fact: the SDK invokes an `Api` method with no exception handler (`scion_sdk/mcp/
 - R-3: The rows said the SDK client sets the request timeout, and no cited code shows it. Closed by: CONN-EARTH-OBSERVATION-MCP-R001.
 - R-4: The row said the title field is the datetime or product, while the code maps `properties.datetime` only. Closed by: CONN-EARTH-OBSERVATION-MCP-R002.
 - R-5: The contract text names `scion_sdk.geospatial.resolve_ontology_class`, which the installed SDK 0.15.1 does not contain. Closed by: decided D-5.
+- The hosting rule and the digest reference implementation are owned in pipelines (PIPE-PAGES-R071): CONN-EARTH-OBSERVATION-MCP-R006 and CONN-EARTH-OBSERVATION-MCP-R007 consume them by reference; this connector commits the scene sources, the digest record and the README embed.
